@@ -29,14 +29,7 @@ footer{text-align:center;color:#7588a4;font-size:12px;padding:24px}
 <main>
 <section id="setup" class="panel">
 <h1>Seu próximo bingo começa aqui.</h1><p class="muted">Entre com seu nome, escolha sua foto e participe de uma sala pelo código.</p>
-<div class="grid two">
-<div>
-<h2>Conectar ao jogo</h2>
-<label class="small">URL do projeto Supabase</label><input id="sbUrl" placeholder="https://seu-projeto.supabase.co">
-<label class="small">Chave publicável (anon)</label><input id="sbKey" placeholder="sb_publishable_... ou chave anon">
-<button class="secondary" id="saveConfig">Conectar e salvar neste aparelho</button>
-<div class="notice small">A chave publicável pode ficar no navegador. Nunca coloque aqui a chave secret/service_role.</div>
-</div>
+<div class="grid">
 <div>
 <h2>Perfil do jogador</h2>
 <label class="small">Seu nome</label><input id="playerName" maxlength="24" placeholder="Como quer aparecer no bingo?">
@@ -80,7 +73,9 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function letter(n){return n<=15?'B':n<=30?'I':n<=45?'N':n<=60?'G':'O'}
 function show(id){['setup','admin','game'].forEach(x=>$(x).classList.add('hidden'));$(id).classList.remove('hidden')}
 function makeCard(){let cols=[];for(let c=0;c<5;c++){let min=c*15+1,arr=[];while(arr.length<5){let n=min+Math.floor(Math.random()*15);if(!arr.includes(n))arr.push(n)}arr.sort((a,b)=>a-b);cols.push(arr)}let out=[];for(let r=0;r<5;r++)for(let c=0;c<5;c++)out.push(r===2&&c===2?0:cols[c][r]);return out.filter(n=>n!==0)}
-async function connect(){let url=$('sbUrl').value.trim()||localStorage.sbUrl,key=$('sbKey').value.trim()||localStorage.sbKey;if(!url||!key)throw Error('Informe a URL e a chave publicável do Supabase.');localStorage.sbUrl=url;localStorage.sbKey=key;sb=window.supabase.createClient(url,key);let {data:{session}}=await sb.auth.getSession();if(session)user=session.user;return sb}
+const SUPABASE_URL='https://zwyokhqnfkafvqorjyim.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_U_2AcP4oVtFzqSVVGbXjCA_ehaN9kfz';
+async function connect(){sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);let {data:{session}}=await sb.auth.getSession();if(session)user=session.user;return sb}
 async function signInPlayer(){let {data,error}=await sb.auth.signInAnonymously();if(error)throw error;user=data.user}
 async function profileSetup(){let name=$('playerName').value.trim()||'Jogador';let {data,error}=await sb.from('profiles').update({display_name:name}).eq('id',user.id).select().single();if(error)throw error;profile=data;
 let f=$('avatarFile').files[0];if(f){if(f.size>2*1024*1024)throw Error('A foto deve ter no máximo 2 MB.');let ext=(f.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'');let path=user.id+'/avatar.'+ext;let up=await sb.storage.from('avatars').upload(path,f,{upsert:true,contentType:f.type});if(up.error)throw up.error;let pub=sb.storage.from('avatars').getPublicUrl(path).data.publicUrl;await sb.from('profiles').update({avatar_url:pub}).eq('id',user.id);profile.avatar_url=pub}}
@@ -101,8 +96,7 @@ function startDrawLoop(){if(drawLoop)return;drawLoop=setInterval(async()=>{try{a
 function stopDrawLoop(){if(drawLoop)clearInterval(drawLoop);drawLoop=null}
 async function createRoom(){try{await connect();let {data:{session}}=await sb.auth.getSession();if(!session)throw Error('Entre primeiro pela conta BingoMorais.');let {data:p}=await sb.from('profiles').select('*').eq('id',session.user.id).single();if(p?.role!=='admin')throw Error('Somente BingoMorais pode criar salas.');user=session.user;profile=p;isAdmin=true;room=await rpc('create_bingo_room',{p_interval:Number($('interval').value)});$('roomInfo').innerHTML=`<b>Código: ${room.code}</b><br><span class="small">Compartilhe o QR Code para os jogadores entrarem.</span>`;let invite=location.href.split('?')[0]+'?room='+room.code;$('qrcode').innerHTML='';new QRCode($('qrcode'),{text:invite,width:180,height:180});$('copyLink').dataset.link=invite;show('admin');$('adminTimer').textContent='05:00';let deadline=new Date(room.lobby_ends_at).getTime();if(autoStart)clearInterval(autoStart);autoStart=setInterval(async()=>{let left=Math.max(0,Math.ceil((deadline-Date.now())/1000));$('adminTimer').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');if(left===0){clearInterval(autoStart);await startRoom()}},300);startRefresh();await refresh()}catch(e){msg('adminMsg',e.message||String(e))}}
 async function startRoom(){try{await rpc('start_bingo_room',{p_room_id:room.id});await refresh();startDrawLoop()}catch(e){msg('adminMsg',e.message)}}
-$('saveConfig').onclick=async()=>{try{await connect();msg('setupMsg','Conectado ao Supabase.')}catch(e){msg('setupMsg',e.message)}};
 $('joinBtn').onclick=join;$('adminLoginBtn').onclick=adminLogin;$('createRoom').onclick=createRoom;$('startNow').onclick=startRoom;$('newCard').onclick=async()=>{if(!room||room.status!=='waiting'){msg('cardMsg','Não é possível trocar a cartela depois do início.');return}try{await sb.from('bingo_cards').delete().eq('id',myCard.id);await createCard()}catch(e){msg('cardMsg',e.message)}};
 $('copyLink').onclick=()=>navigator.clipboard.writeText($('copyLink').dataset.link||'').then(()=>msg('adminMsg','Link copiado!'));
-(async()=>{let params=new URLSearchParams(location.search);if(params.get('room'))$('roomCode').value=params.get('room');$('sbUrl').value=localStorage.sbUrl||'';$('sbKey').value=localStorage.sbKey||'';})();
+(async()=>{let params=new URLSearchParams(location.search);if(params.get('room'))$('roomCode').value=params.get('room');})();
 </script></body></html>
