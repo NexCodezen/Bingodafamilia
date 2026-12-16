@@ -1,117 +1,178 @@
 <!doctype html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>BingoMorais • Bingo 75</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 <style>
-:root{--bg:#08111f;--panel:#111e31;--panel2:#172740;--line:#263a56;--text:#eef5ff;--muted:#9fb0c8;--cyan:#36d6d0;--purple:#9b7cff;--gold:#ffd166;--red:#ff6b83;--green:#4ade80}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#1c3150 0,transparent 38%),var(--bg);color:var(--text);font:15px system-ui,Segoe UI,sans-serif;min-height:100vh}
-header{display:flex;align-items:center;justify-content:space-between;padding:16px max(4vw,18px);border-bottom:1px solid var(--line);background:#08111fcc;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
-.logo{font-weight:900;letter-spacing:.5px;font-size:20px}.logo span{color:var(--cyan)}.pill{border:1px solid var(--line);border-radius:30px;padding:7px 12px;color:var(--muted);font-size:12px}
-main{width:min(1180px,92vw);margin:28px auto 60px}.panel{background:linear-gradient(145deg,#14233a,#0e1a2c);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 18px 55px #0003}
-h1,h2,h3{margin:0 0 12px}h1{font-size:clamp(27px,5vw,42px)}h2{font-size:21px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}.grid{display:grid;gap:16px}.two{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
-input,select,button{font:inherit}input,select{width:100%;background:#091525;border:1px solid var(--line);border-radius:11px;color:var(--text);padding:12px;margin:6px 0 13px;outline:none}input:focus,select:focus{border-color:var(--cyan)}
-button{border:0;border-radius:11px;padding:12px 17px;background:linear-gradient(100deg,var(--cyan),#63b9ff);color:#071321;font-weight:800;cursor:pointer;transition:.2s}button:hover{transform:translateY(-2px);filter:brightness(1.08)}button.secondary{background:#223652;color:var(--text);border:1px solid var(--line)}button.gold{background:linear-gradient(100deg,#ffd166,#ffad5c)}button.danger{background:#59293b;color:#ffe8ed}.actions{display:flex;gap:9px;flex-wrap:wrap}.hidden{display:none!important}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:18px 0}.stat{background:#0a1728;border:1px solid var(--line);border-radius:14px;padding:14px}.stat strong{display:block;font-size:25px;color:var(--cyan)}.stat span{font-size:12px;color:var(--muted)}
-.ball{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;margin:auto;background:radial-gradient(circle at 32% 25%,#fff,#a8f4ef 24%,#23bcb7 70%);color:#06252a;font-weight:1000;font-size:28px;box-shadow:0 8px 28px #36d6d055;animation:pop .35s ease}.ball b{font-size:14px;margin-right:3px}
-@keyframes pop{from{transform:scale(.5) rotate(-25deg);opacity:0}to{transform:scale(1);opacity:1}}
-.called{display:flex;gap:6px;flex-wrap:wrap}.chip{padding:7px 9px;border-radius:9px;background:#223652;color:#dcecff;font-weight:700;font-size:12px}.chip.on{background:#145c5a;color:#aafff4}
-.bingo-card{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:450px;margin:12px auto}.cell{aspect-ratio:1;background:#687386;border:1px solid #8792a3;border-radius:10px;display:grid;place-items:center;font-size:clamp(14px,3vw,21px);font-weight:800;cursor:pointer;user-select:none;color:#fff;padding:0;width:100%}.cell.head{background:transparent;border:0;color:var(--cyan);font-size:23px;cursor:default}.cell.free{background:#245d58;color:#baffee;font-size:12px;cursor:default}.cell.marked{background:#16a34a;color:#fff;border-color:#86efac;box-shadow:inset 0 0 0 2px #ffffff22}.cell:disabled{cursor:default;opacity:.55}.cell.head{display:grid;place-items:center}
-.player-mode header,.player-mode footer{display:none}
-.player-mode main{width:min(560px,96vw);margin:10px auto}
-.player-mode #adminGamePanel{display:none!important}
-.player-mode #playerCardPanel{min-height:calc(100vh - 20px);display:flex;flex-direction:column;justify-content:center}
-.player-mode #playerCardPanel .rowline h2,.player-mode #newCard,.player-mode #playerCardPanel>p{display:none!important}
-.player-mode .bingo-card{width:100%;max-width:520px;gap:7px}
-.player-mode .cell{font-size:clamp(20px,6vw,34px);border-radius:12px}
-.rowline{display:flex;align-items:center;gap:12px}.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#253954;border:2px solid var(--cyan)}.player{display:flex;align-items:center;gap:10px;padding:9px;border-bottom:1px solid var(--line)}#qrcode{background:#fff;padding:10px;width:max-content;border-radius:12px;margin:12px auto;min-width:200px;min-height:200px;display:grid;place-items:center}#qrcode img,#qrcode canvas{max-width:100%;height:auto!important}.invite-actions{justify-content:center}.invite-hint{text-align:center;max-width:440px;margin:0 auto 12px}
-.notice{padding:12px 14px;background:#142b3c;border:1px solid #24516a;border-radius:12px;color:#ccefff;margin:12px 0}.winner{border:1px solid #cda84c;background:#392f1b;padding:14px;border-radius:14px;margin:8px 0}.timer{font-size:36px;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}
-footer{text-align:center;color:#7588a4;font-size:12px;padding:24px}
-@media(max-width:600px){header{padding:13px 4vw}.panel{padding:16px}main{margin-top:18px}.ball{width:66px;height:66px}}
-</style></head>
-<body>
-<header><div class="logo">🎱 Bingo<span>Morais</span></div><div class="pill" id="topStatus">75 BOLAS • SALA ONLINE</div></header>
+:root{--bg:#08111f;--panel:#12233d;--line:#2a4468;--text:#fff;--mut:#9fb0c8;--cy:#36d6d0;--gold:#ffd166}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0,#1c3a66,transparent 45%),var(--bg);color:var(--text);font:16px system-ui,sans-serif;min-height:100vh}
+main{max-width:560px;margin:auto;padding:16px}.hidden{display:none!important}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
+h1{margin:6px 0 14px}h1 span{color:var(--cy)}h2{font-size:19px;margin:0 0 10px}.mut{color:var(--mut);font-size:14px}
+input,select,button{font:inherit;width:100%;border-radius:12px;padding:13px;margin:5px 0}
+input,select{background:#091525;color:#fff;border:1px solid var(--line)}
+button{border:0;background:var(--cy);color:#06202a;font-weight:800;cursor:pointer}button:active{transform:scale(.96)}
+button.sec{background:#26405f;color:#fff}button.gold{background:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.grid b{text-align:center;color:var(--cy);font-size:28px}
+.cell{aspect-ratio:1;margin:0;padding:0;min-width:0;background:#66738a;color:#fff;font-size:clamp(19px,6.5vw,32px)}
+.cell.on{background:#16a34a;box-shadow:0 0 0 2px #86efac inset;animation:pop .3s}
+.free{display:grid;place-items:center;background:#1d5a57;border-radius:12px;font-size:13px;font-weight:800}
+@keyframes pop{from{transform:scale(.6)}}
+.ball{display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 32% 26%,#fff 0 18%,#a8f4ef 35%,#1fb5b0);color:#06252a;font-weight:900}
+.row{display:flex;align-items:center;gap:12px}.av{width:44px;height:44px;border-radius:50%;object-fit:cover}
+#qr{background:#fff;padding:12px;width:max-content;margin:10px auto;border-radius:12px}
+.big{font-size:40px;font-weight:900;color:var(--gold)}
+.over{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:3vh;padding:16px;text-align:center}
+.draw{display:flex;align-items:center;gap:4vw}
+.draw .ball{width:min(42vw,46vh);height:min(42vw,46vh);font-size:min(22vw,24vh);animation:pop .5s}
+.draw strong{font-size:min(36vw,42vh);line-height:1;color:var(--gold);text-shadow:0 0 40px #ffd16688;animation:pop .5s}
+.bingo{display:flex;gap:2vw}.bingo i{font-style:normal;font-weight:900;font-size:min(9vw,8vh);width:1.5em;border-radius:14px;background:var(--panel);color:var(--mut)}
+.bingo i.on{background:var(--gold);color:#08111f;transform:scale(1.18)}
+.board{display:grid;grid-template-columns:repeat(15,1fr);gap:3px;width:min(96vw,900px);font-size:clamp(9px,1.6vw,18px)}
+.board span{background:var(--panel);color:#56708f;border-radius:6px;padding:4px 0}.board span.on{background:var(--cy);color:#06202a;font-weight:900}
+.over button{width:auto;min-width:180px}
+#winner{z-index:10}#winner img{width:min(50vw,30vh);height:min(50vw,30vh);border-radius:50%;object-fit:cover;border:6px solid var(--gold)}
+#winner .grid{width:min(70vw,260px);margin:auto}#winner .grid>*{aspect-ratio:1;display:grid;place-items:center;background:#16a34a;border-radius:8px;font-weight:800}
+</style></head><body>
 <main>
-<section id="setup" class="panel">
-<h1>Seu próximo bingo começa aqui.</h1><p class="muted">Entre com seu nome, escolha sua foto e participe de uma sala pelo código.</p>
-<div class="grid">
-<div>
-<h2>Perfil do jogador</h2>
-<label class="small">Seu nome</label><input id="playerName" maxlength="24" placeholder="Como quer aparecer no bingo?">
-<label class="small">Foto de perfil (opcional)</label><input id="avatarFile" type="file" accept="image/*">
-<label class="small">Código da sala</label><input id="roomCode" maxlength="8" placeholder="Ex.: A7K9Q2">
-<div class="actions"><button id="joinBtn">Entrar na sala</button><button class="secondary" id="adminLoginBtn">Acesso BingoMorais</button></div>
-</div></div><p id="inviteNotice" class="notice hidden">Você recebeu um convite! Informe seu nome e toque em <b>Entrar na sala</b> para participar.</p><p id="setupMsg" class="small"></p>
+<h1>🎱 Bingo<span>Morais</span></h1>
+<section id="login" class="panel">
+ <h2>Entrar no bingo</h2>
+ <input id="name" maxlength="24" placeholder="Seu nome">
+ <label class="mut">Foto de perfil (opcional, até 2 MB)<input id="photo" type="file" accept="image/*"></label>
+ <input id="code" maxlength="6" placeholder="Código da sala">
+ <button id="join">Entrar na sala</button><button id="adm" class="sec">Sou o BingoMorais</button>
+ <div id="admForm" class="hidden"><input id="email" type="email" placeholder="E-mail"><input id="pass" type="password" placeholder="Senha"><button id="admGo" class="gold">Entrar como administrador</button></div>
 </section>
 
-<section id="admin" class="hidden grid">
-<div class="panel">
-<div class="rowline" style="justify-content:space-between;flex-wrap:wrap"><div><h1>Painel BingoMorais</h1><p class="muted">Central de criação e controle da partida.</p></div><span class="pill">ADMINISTRADOR</span></div>
-<div class="grid two">
-<div><h2>Criar nova sala</h2><label class="small">Intervalo entre chamadas</label><select id="interval"><option value="5">5 segundos</option><option value="10">10 segundos</option><option value="15">15 segundos</option></select><button id="createRoom">Criar bingo</button><p id="adminMsg" class="small"></p></div>
-<div><h2>Sala atual</h2><div id="roomInfo" class="muted">Nenhuma sala criada nesta sessão.</div><p class="small invite-hint">Escaneie este QR Code com a câmera do celular. O link abrirá o BingoMorais com o código desta sala preenchido.</p><div id="qrcode" aria-label="QR Code de convite da sala"></div><div class="actions invite-actions"><button class="secondary" id="downloadQR">Baixar QR Code</button><button class="secondary" id="copyLink">Copiar link</button><button class="secondary" id="shareLink">Compartilhar</button><button class="gold" id="startNow">Iniciar agora</button><button class="secondary hidden" id="openLivePanel">Abrir painel ao vivo</button></div></div>
-</div></div>
-
-<div class="panel"><h2>Jogadores conectados</h2><div id="adminPlayers" class="muted">Aguardando jogadores...</div></div>
-<div class="panel"><h2>Vencedores confirmados</h2><div id="adminWinners" class="muted">Ainda não há vencedores.</div></div>
+<section id="admin" class="hidden">
+ <div class="panel"><h2>Criar novo bingo</h2><select id="interval"><option value="5">5 segundos</option><option value="10">10 segundos</option><option value="15">15 segundos</option></select><button id="create">Criar bingo</button></div>
+ <div id="roomBox" class="panel hidden" style="text-align:center">
+  <div>Sala <b id="rcode"></b> • <span id="rint"></span>s</div><div class="big" id="count"></div>
+  <div id="qr"></div>
+  <button id="copy" class="sec">Copiar link</button><button id="start" class="gold">Iniciar imediatamente</button><button id="openTv" class="hidden">Abrir sorteio em tela cheia</button>
+ </div>
+ <div class="panel"><h2>Jogadores (<span id="np">0</span>) e quase lá</h2><div id="list" class="mut"></div></div>
+ <button id="out" class="sec">Sair</button>
 </section>
 
-<section id="game" class="hidden grid">
-<div id="adminGamePanel">
-<div class="panel">
-<div class="rowline" style="justify-content:space-between;flex-wrap:wrap"><div><h1 id="gameTitle">Bingo em andamento</h1><p class="muted" id="gameSub"></p></div><span class="pill" id="gameState">AGUARDANDO</span></div>
-<div class="stats"><div class="stat"><strong id="calledCount">0/75</strong><span>NÚMEROS CHAMADOS</span></div><div class="stat"><strong id="playersCount">0</strong><span>JOGADORES</span></div><div class="stat"><strong id="nearCount">0</strong><span>NÚMEROS QUE FALTAM (MELHOR CARTELA)</span></div><div class="stat"><strong id="winnerCount">0</strong><span>VENCEDORES</span></div></div>
-<div class="grid two">
-<div class="panel" style="text-align:center"><p class="small">ÚLTIMO NÚMERO CHAMADO</p><div class="ball" id="lastBall">—</div><p id="lastCall" class="muted">Aguardando o sorteio...</p></div>
-<div><h2>Números já sorteados</h2><div class="called" id="calledList"></div></div>
-</div></div>
-<div class="panel" id="playerCardPanel"><div class="rowline" style="justify-content:space-between"><h2>Sua cartela</h2><button class="secondary" id="newCard">Sortear outra cartela</button></div><p class="muted small">Cada número começa cinza. Toque uma vez para confirmar (verde); toque novamente para desmarcar (cinza). Somente números já sorteados podem ser marcados.</p><div id="card" class="bingo-card"></div><p id="cardMsg" class="small"></p></div>
-<div class="panel hidden" id="liveRankingPanel"><h2>Ranking ao vivo • anônimo</h2><p class="muted small">Cartelas mais próximas da vitória. Nenhum nome ou foto é exibido.</p><div id="liveRanking" class="muted">Aguardando as marcações dos jogadores...</div></div>
-<div class="panel" id="nearPanel"><h2>Cartelas próximas da vitória</h2><div id="nearList" class="muted">Nenhuma por enquanto.</div></div>
-<div class="panel"><h2>Resultado oficial</h2><div id="gameWinners" class="muted">A partida ainda não terminou.</div></div>
+<section id="game" class="hidden">
+ <div class="panel row" style="justify-content:space-between"><div><b id="gcode"></b><div class="mut" id="gstat"></div></div><div class="ball" id="mini" style="width:74px;height:74px;font-size:21px">—</div></div>
+ <div class="grid" id="card"></div>
+ <p class="mut" id="hint">Toque na pedra chamada para confirmar (verde). Toque de novo para desfazer (cinza). A marcação é por sua conta.</p>
+ <button id="swap" class="sec">Trocar cartela</button>
+ <div class="panel"><h2>Quase lá!</h2><div id="near" class="mut"></div></div>
+ <details class="panel"><summary>Pedras já chamadas</summary><p id="hist" class="mut"></p></details>
+</section>
+<p id="msg" role="status"></p>
+</main>
+
+<div id="tv" class="over hidden">
+ <div class="mut" id="tvInfo"></div>
+ <div class="draw"><div class="ball" id="num">…</div><strong id="let"></strong></div>
+ <div class="bingo" id="five"><i>B</i><i>I</i><i>N</i><i>G</i><i>O</i></div>
+ <div class="board" id="board"></div>
+ <div><button id="full" class="sec">Tela cheia</button> <button id="back" class="sec">Painel</button> <button id="end" class="sec">Encerrar partida</button></div>
 </div>
-</section>
-</main><footer>BingoMorais • Bingo de 75 bolas • Jogue com responsabilidade.</footer>
+<div id="winner" class="over hidden"></div>
+
 <script>
-const $=id=>document.getElementById(id);
-let sb=null, user=null, profile=null, room=null, myCard=null, isAdmin=false, isAdminPanel=false, drawLoop=null, refreshLoop=null, avatarUrl=null;
-const letters=['B','I','N','G','O'];
-function msg(id,t){$(id).textContent=t}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function letter(n){return n<=15?'B':n<=30?'I':n<=45?'N':n<=60?'G':'O'}
-function show(id){['setup','admin','game'].forEach(x=>$(x).classList.add('hidden'));$(id).classList.remove('hidden');document.body.classList.toggle('player-mode',id==='game'&&!isAdmin)}
-function makeCard(){let cols=[];for(let c=0;c<5;c++){let min=c*15+1,arr=[];while(arr.length<5){let n=min+Math.floor(Math.random()*15);if(!arr.includes(n))arr.push(n)}arr.sort((a,b)=>a-b);cols.push(arr)}let out=[];for(let r=0;r<5;r++)for(let c=0;c<5;c++)out.push(r===2&&c===2?0:cols[c][r]);return out.filter(n=>n!==0)}
-const SUPABASE_URL='https://zwyokhqnfkafvqorjyim.supabase.co';
-const SUPABASE_ANON_KEY='sb_publishable_U_2AcP4oVtFzqSVVGbXjCA_ehaN9kfz';
-async function connect(){sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);let {data:{session}}=await sb.auth.getSession();if(session)user=session.user;return sb}
-async function signInPlayer(){let {data,error}=await sb.auth.signInAnonymously();if(error)throw error;user=data.user}
-async function profileSetup(){let name=$('playerName').value.trim()||'Jogador';let {data,error}=await sb.from('profiles').update({display_name:name}).eq('id',user.id).select().single();if(error)throw error;profile=data;
-let f=$('avatarFile').files[0];if(f){if(f.size>2*1024*1024)throw Error('A foto deve ter no máximo 2 MB.');let ext=(f.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'');let path=user.id+'/avatar.'+ext;let up=await sb.storage.from('avatars').upload(path,f,{upsert:true,contentType:f.type});if(up.error)throw up.error;let pub=sb.storage.from('avatars').getPublicUrl(path).data.publicUrl;await sb.from('profiles').update({avatar_url:pub}).eq('id',user.id);profile.avatar_url=pub}}
-async function rpc(name,args={}){let {data,error}=await sb.rpc(name,args);if(error)throw error;return data}
-async function join(){try{let code=$('roomCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!code){msg('setupMsg','Informe ou leia o QR Code de uma sala.');return}msg('setupMsg','Conectando à sala...');$('joinBtn').disabled=true;await connect();if(!user)await signInPlayer();await profileSetup();let result=await rpc('join_bingo_room',{p_code:code});room=result;isAdmin=profile.role==='admin';isAdminPanel=false;await loadCard();show('game');$('adminGamePanel').classList.add('hidden');$('playerCardPanel').classList.remove('hidden');$('gameTitle').textContent='Bingo • '+room.code;renderCard();msg('cardMsg','Cartela carregada. Os números sorteados podem ser confirmados tocando neles.');await refresh();startRefresh();msg('setupMsg','')}catch(e){console.error('Erro ao entrar na sala:',e);show('setup');msg('setupMsg','Não foi possível entrar na sala: '+(e?.message||String(e)))}finally{$('joinBtn').disabled=false}}
-async function adminLogin(){try{await connect();let email=prompt('E-mail cadastrado da conta BingoMorais:');if(!email)return;let pass=prompt('Senha da conta:');if(!pass)return;let {data,error}=await sb.auth.signInWithPassword({email,password:pass});if(error)throw error;user=data.user;let {data:p,error:pe}=await sb.from('profiles').select('*').eq('id',user.id).single();if(pe)throw pe;if(p.role!=='admin')throw Error('Esta conta não possui permissão de administrador.');profile=p;isAdmin=true;show('admin');msg('adminMsg','Administrador autenticado.')}catch(e){msg('setupMsg',e.message||String(e))}}
-async function loadCard(){let {data,error}=await sb.from('bingo_cards').select('*').eq('room_id',room.id).eq('user_id',user.id).maybeSingle();if(error)throw error;if(data){myCard=data;renderCard();return}await createCard()}
-async function createCard(){let nums=makeCard();let {data,error}=await sb.from('bingo_cards').insert({room_id:room.id,user_id:user.id,numbers:nums,marks:[]}).select().single();if(error)throw error;myCard=data;renderCard()}
-function renderCard(){if(!myCard||isAdmin)return;const target=$('card');if(!target)return;const numbers=Array.isArray(myCard.numbers)?myCard.numbers:[];if(numbers.length!==24){target.innerHTML='<p class="small">Não foi possível carregar os 24 números desta cartela. Saia e entre novamente na sala.</p>';return}let called=room?.called_numbers||[],marks=myCard.marks||[];let html='<div class="cell head">B</div><div class="cell head">I</div><div class="cell head">N</div><div class="cell head">G</div><div class="cell head">O</div>';let index=0;for(let r=0;r<5;r++)for(let c=0;c<5;c++){if(r===2&&c===2){html+='<div class="cell free">LIVRE</div>';continue}let n=numbers[index++],was=marks.includes(n),isCalled=called.includes(n);html+=`<button type="button" class="cell ${was?'marked':''}" data-n="${n}" ${!isCalled||room?.status!=='running'?'disabled':''} aria-pressed="${was}" title="${was?'Desmarcar':'Marcar'} ${n}">${n}</button>`}target.innerHTML=html;target.querySelectorAll('[data-n]').forEach(el=>el.onclick=()=>markNumber(+el.dataset.n))}
-async function markNumber(n){if(!(room.called_numbers||[]).includes(n)){msg('cardMsg','Esse número ainda não foi sorteado.');return}if(room.status!=='running'){msg('cardMsg','A partida não está em andamento.');return}try{let {data,error}=await sb.rpc('mark_bingo_number',{p_card_id:myCard.id,p_number:n});if(error)throw error;myCard=data;msg('cardMsg',data.is_winner?'🎉 Bingo! Sua cartela foi validada pelo servidor.':(data.marks||[]).includes(n)?'Número confirmado na cartela.':'Marcação desfeita.');renderCard();await refresh()}catch(e){msg('cardMsg',e.message)}}
-function renderCalled(){let a=room.called_numbers||[];$('calledCount').textContent=a.length+'/75';$('calledList').innerHTML=a.map(n=>`<span class="chip on">${letter(n)}-${n}</span>`).join('')||'<span class="muted">Nenhum número chamado.</span>';let n=a.at(-1);$('lastBall').innerHTML=n?`<span><b>${letter(n)}</b>${n}</span>`:'—';$('lastCall').textContent=n?`Número ${letter(n)}-${n}`:'Aguardando o sorteio...'}
-async function refresh(){if(!room)return;try{let data=await rpc('get_bingo_state',{p_room_id:room.id});room=data.room;let players=data.players||[],cards=data.cards||[],winners=data.winners||[];$('playersCount').textContent=players.length;$('winnerCount').textContent=winners.length;$('gameState').textContent=room.status.toUpperCase();renderCalled();let ranked=cards.filter(c=>!c.is_winner).map(c=>({...c,remaining:(c.numbers||[]).filter(n=>!(c.marks||[]).includes(n)).length})).sort((a,b)=>a.remaining-b.remaining);let near=ranked.filter(c=>c.remaining<=3);$('nearCount').textContent=ranked.length?ranked[0].remaining:0;$('nearList').innerHTML=near.map((c,i)=>`<div class="player"><div><b>Cartela anônima ${i+1}</b><div class="small">Faltam ${c.remaining} ${c.remaining===1?'número':'números'} para completar</div></div></div>`).join('')||'Nenhuma cartela próxima por enquanto.';$('gameWinners').innerHTML=winners.map(w=>`<div class="winner rowline">${w.avatar_url?`<img class="avatar" src="${esc(w.avatar_url)}">`:''}<div><b>🏆 ${esc(w.display_name)}</b><div class="small">Cartela validada pelo servidor</div></div></div>`).join('')||'A partida ainda não terminou.';if(myCard&&!isAdmin){let mine=cards.find(c=>c.id===myCard.id);if(mine)myCard={...myCard,...mine};renderCard()}
-if(isAdmin){if(!isAdminPanel){$('adminPlayers').innerHTML=players.map(p=>`<div class="player">${p.avatar_url?`<img class="avatar" src="${esc(p.avatar_url)}">`:''}<b>${esc(p.display_name)}</b></div>`).join('')||'Aguardando jogadores...';$('adminWinners').innerHTML=winners.map(w=>`<div class="winner">${esc(w.display_name)} • cartela vencedora</div>`).join('')||'Ainda não há vencedores.';}else{$('liveRankingPanel').classList.remove('hidden');$('playerCardPanel').classList.add('hidden');$('nearPanel').classList.add('hidden');$('liveRanking').innerHTML=ranked.slice(0,10).map((c,i)=>`<div class="player"><div><b>#${i+1} • Cartela ${String(c.id).slice(0,6).toUpperCase()}</b><div class="small">Faltam <strong>${c.remaining}</strong> ${c.remaining===1?'número':'números'} para vencer</div></div></div>`).join('')||'Todas as cartelas já venceram.'}}
-if(room.status==='running'&&isAdminPanel)startDrawLoop();if(room.status==='finished')stopDrawLoop();
-}catch(e){console.warn(e)}}
-function startRefresh(){if(refreshLoop)clearInterval(refreshLoop);refreshLoop=setInterval(refresh,2200)}
-function startDrawLoop(){if(drawLoop)return;drawLoop=setInterval(async()=>{try{await rpc('draw_next_bingo_number',{p_room_id:room.id});await refresh()}catch(e){console.warn(e)}},room.interval_seconds*1000)}
-function stopDrawLoop(){if(drawLoop)clearInterval(drawLoop);drawLoop=null}
-async function createRoom(){try{await connect();let {data:{session}}=await sb.auth.getSession();if(!session)throw Error('Entre primeiro pela conta BingoMorais.');let {data:p}=await sb.from('profiles').select('*').eq('id',session.user.id).single();if(p?.role!=='admin')throw Error('Somente BingoMorais pode criar salas.');user=session.user;profile=p;isAdmin=true;isAdminPanel=false;room=await rpc('create_bingo_room',{p_interval:Number($('interval').value)});let inviteUrl=new URL(location.href);inviteUrl.search='';inviteUrl.searchParams.set('room',room.code);let invite=inviteUrl.toString();$('roomInfo').innerHTML=`<b>Código da sala: ${esc(room.code)}</b><br><span class="small">Envie o QR Code ou o link para os jogadores entrarem.</span>`;$('qrcode').innerHTML='';new QRCode($('qrcode'),{text:invite,width:200,height:200,colorDark:'#08111f',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});$('copyLink').dataset.link=invite;$('shareLink').dataset.link=invite;$('downloadQR').disabled=false;$('startNow').classList.remove('hidden');$('openLivePanel').classList.add('hidden');show('admin');if(refreshLoop)clearInterval(refreshLoop);startRefresh();await refresh()}catch(e){msg('adminMsg',e.message||String(e))}}
-function livePanelUrl(){let u=new URL(location.href);u.search='';u.searchParams.set('adminpanel',room.code);return u.toString()}
-function openLivePanel(){if(!room)return;let w=window.open(livePanelUrl(),'_blank');if(!w)msg('adminMsg','Permita pop-ups para abrir o painel ao vivo em outra aba.')}
-async function startRoom(){let panelTab=window.open('about:blank','_blank');try{if(!room)throw Error('Crie uma sala antes de iniciar.');await rpc('start_bingo_room',{p_room_id:room.id});if(panelTab){panelTab.location.href=livePanelUrl();msg('adminMsg','Partida iniciada imediatamente. O painel de sorteio foi aberto em outra aba.')}else{msg('adminMsg','A sala começou. Permita pop-ups e use “Abrir painel ao vivo” para abrir o sorteio em outra aba.')}$('startNow').classList.add('hidden');$('openLivePanel').classList.remove('hidden');if(refreshLoop)clearInterval(refreshLoop);startRefresh();await refresh()}catch(e){if(panelTab)panelTab.close();msg('adminMsg',e.message)}}
-async function bootAdminPanel(code){try{await connect();let {data:{session}}=await sb.auth.getSession();if(!session)throw Error('Faça login na conta BingoMorais na aba principal antes de abrir o painel ao vivo.');user=session.user;let {data:p,error}=await sb.from('profiles').select('*').eq('id',user.id).single();if(error)throw error;if(p?.role!=='admin')throw Error('Acesso exclusivo da conta BingoMorais.');profile=p;isAdmin=true;isAdminPanel=true;room=await rpc('join_bingo_room',{p_code:code});show('game');$('adminGamePanel').classList.remove('hidden');$('playerCardPanel').classList.add('hidden');$('gameTitle').textContent='Painel de sorteio • '+room.code;$('gameSub').textContent='Painel oficial BingoMorais • atualização ao vivo';$('playerCardPanel').classList.add('hidden');$('adminGamePanel').classList.remove('hidden');await refresh();startRefresh();if(room.status==='running')startDrawLoop()}catch(e){show('setup');msg('setupMsg',e.message||String(e))}}
-$('joinBtn').onclick=join;$('adminLoginBtn').onclick=adminLogin;$('createRoom').onclick=createRoom;$('startNow').onclick=startRoom;$('openLivePanel').onclick=openLivePanel;$('newCard').onclick=async()=>{if(!room||room.status!=='waiting'){msg('cardMsg','Não é possível trocar a cartela depois do início.');return}try{await sb.from('bingo_cards').delete().eq('id',myCard.id);await createCard()}catch(e){msg('cardMsg',e.message)}};
-$('copyLink').onclick=async()=>{let link=$('copyLink').dataset.link||'';try{await navigator.clipboard.writeText(link);msg('adminMsg','Link de convite copiado!')}catch(e){msg('adminMsg','Não foi possível copiar automaticamente. Use o compartilhamento do celular ou copie o endereço.')}};
-$('shareLink').onclick=async()=>{let link=$('shareLink').dataset.link||'';if(!link)return;try{if(navigator.share)await navigator.share({title:'Convite BingoMorais',text:'Entre na minha sala de bingo!',url:link});else{await navigator.clipboard.writeText(link);msg('adminMsg','Link copiado para compartilhar!')}}catch(e){if(e.name!=='AbortError')msg('adminMsg','Não foi possível abrir o compartilhamento.')}};
-$('downloadQR').onclick=()=>{let canvas=$('qrcode').querySelector('canvas');let img=$('qrcode').querySelector('img');let data=canvas?canvas.toDataURL('image/png'):img?.src;if(!data){msg('adminMsg','QR Code ainda não está pronto.');return}let a=document.createElement('a');a.href=data;a.download='BingoMorais-Sala-'+room.code+'.png';a.click()};
-(async()=>{let params=new URLSearchParams(location.search);let adminCode=params.get('adminpanel');let code=params.get('room');if(adminCode){await bootAdminPanel(adminCode.toUpperCase());return}if(code){$('roomCode').value=code.toUpperCase();$('inviteNotice').classList.remove('hidden');$('playerName').focus()}})();
+const sb=supabase.createClient('https://zwyokhqnfkafvqorjyim.supabase.co','sb_publishable_U_2AcP4oVtFzqSVVGbXjCA_ehaN9kfz');
+const $=id=>document.getElementById(id), L=n=>'BINGO'[Math.floor((n-1)/15)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let room=null,S=null,admin=false,timer=null,busy=false,tvOpen=false,shown=false,lastN=0;
+const say=t=>{$('msg').textContent=t||''};
+const on=(id,v)=>$(id).classList.toggle('hidden',!v);
+const rpc=async(f,a)=>{const{data,error}=await sb.rpc(f,a);if(error)throw error;return data};
+const act=(id,fn)=>$(id).onclick=async()=>{$(id).disabled=true;say();try{await fn()}catch(e){say(e.message)}$(id).disabled=false};
+const user=async()=>(await sb.auth.getSession()).data.session?.user;
+const profile=async id=>(await sb.from('profiles').select('*').eq('id',id).single()).data;
+
+function view(v){for(const x of ['login','admin','game'])on(x,x===v)}
+function watch(r){room=r;shown=false;lastN=0;clearInterval(timer);timer=setInterval(poll,admin?800:1800);poll()}
+async function poll(){if(busy||!room)return;busy=true;try{S=await rpc('get_bingo_state',{p_room_id:room.id});room=S.room;render();$('msg').dataset.net&&say();$('msg').dataset.net=''}catch(e){say('Sem conexão, tentando novamente… '+e.message);$('msg').dataset.net=1}busy=false}
+
+function render(){
+ const called=room.called_numbers,n=called.at(-1),wait=room.status==='waiting';
+ const secs=Math.max(0,Math.ceil((new Date(room.lobby_ends_at)-new Date(S.now))/1000));
+ const clock=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0');
+ const status=wait?'Começa em '+clock:room.status==='finished'?'Partida encerrada':room.winner_at?'Bingo! Conferindo outros ganhadores…':'Em andamento';
+ const near=[1,2,3].map(k=>[k,S.cards.filter(c=>c.left===k).length]).filter(x=>x[1]);
+ if(admin){
+  on('roomBox',true);$('count').textContent=wait?clock:status;on('start',wait);on('openTv',!wait);
+  $('np').textContent=S.cards.length;
+  $('list').innerHTML=[...S.cards].sort((a,b)=>a.left-b.left).map(c=>`<details><summary>${esc(c.name)}: ${c.left===0?'cartela completa':'falta(m) '+c.left}</summary>${c.numbers.map(x=>c.marks.includes(x)?`<b style="color:#4ade80">${x}</b>`:x).join(' · ')}</details>`).join('')||'Aguardando jogadores…';
+  if(!wait&&!shown&&tvOpen===false&&room.status==='running'&&!called.length)openTv();
+  $('tvInfo').textContent=`Sala ${room.code} • ${called.length}/75 • ${S.cards.length} jogadores • ${status}`;
+  if(n&&n!==lastN){$('num').textContent=n;$('let').textContent=L(n);for(const e of [$('num'),$('let')]){e.style.animation='none';e.offsetWidth;e.style.animation=''}
+   [...$('five').children].forEach(i=>i.classList.toggle('on',i.textContent===L(n)))}
+  $('board').innerHTML=Array.from({length:75},(_,i)=>`<span class="${called.includes(i+1)?'on':''}">${i+1}</span>`).join('');
+ }else{
+  $('gcode').textContent='Sala '+room.code+' • '+S.cards.length+' jogadores';$('gstat').textContent=status+' • '+called.length+' pedras';
+  $('mini').textContent=n?L(n)+'-'+n:'—';on('swap',wait);
+  $('near').innerHTML=near.map(([k,q])=>`${q} cartela(s) a ${k} número(s)`).join('<br>')||'Nenhuma cartela próxima ainda.';
+  $('hist').textContent=called.map(x=>L(x)+'-'+x).join('  ');
+  drawCard();
+ }
+ lastN=n||0;
+ if(S.winners.length&&!shown)celebrate();
+}
+let sig='';
+function drawCard(){const c=S.card;if(!c)return;const k=c.numbers+'|'+c.marks;if(k===sig)return;sig=k;
+ const cells=c.numbers.map(x=>`<button class="cell ${c.marks.includes(x)?'on':''}" data-n="${x}" aria-pressed="${c.marks.includes(x)}">${x}</button>`);
+ cells.splice(12,0,'<div class="free">LIVRE</div>');
+ $('card').innerHTML=[...'BINGO'].map(l=>`<b>${l}</b>`).join('')+cells.join('')}
+$('card').onclick=async e=>{const b=e.target.closest('[data-n]');if(!b)return;say();try{await rpc('mark_bingo_number',{p_room_id:room.id,p_number:+b.dataset.n});await poll()}catch(x){say(x.message)}};
+
+function celebrate(){shown=true;const w=$('winner');
+ w.innerHTML=`<h1>🏆 BINGO! TEMOS ${S.winners.length>1?'VENCEDORES':'UM VENCEDOR'}!</h1>`+S.winners.map(p=>{const c=[...p.numbers];c.splice(12,0,'★');
+  return `<div>${p.avatar?`<img src="${esc(p.avatar)}" alt="">`:''}<h1>${esc(p.name)}</h1><div class="grid">${c.map(x=>`<span>${x}</span>`).join('')}</div></div>`}).join('')+`<p>${room.called_numbers.length} pedras sorteadas</p><button class="sec">Fechar</button>`;
+ w.querySelector('button').onclick=()=>on('winner',false);on('winner',true);
+ window.confetti&&confetti({particleCount:250,spread:120,zIndex:20});
+ // atualiza uma vez ao fim da janela, para incluir vitórias simultâneas
+ if(room.status!=='finished'){const id=room.id;setTimeout(()=>{if(room.id===id){shown=false}},11000)}
+}
+
+function fullscreen(){document.documentElement.requestFullscreen?.().catch(()=>{})}
+function openTv(){tvOpen=true;on('tv',true)}
+$('openTv').onclick=()=>{openTv();fullscreen()};$('full').onclick=fullscreen;
+$('back').onclick=()=>{on('tv',false);document.fullscreenElement&&document.exitFullscreen()};
+act('end',async()=>{if($('end').dataset.ok){await rpc('end_bingo_room',{p_room_id:room.id});delete $('end').dataset.ok;$('end').textContent='Encerrar partida';await poll()}else{$('end').dataset.ok=1;$('end').textContent='Toque de novo para encerrar'}});
+act('start',async()=>{fullscreen();openTv();await rpc('start_bingo_room',{p_room_id:room.id});await poll()});
+
+function showRoom(r){const u=new URL(location.href);u.search='?room='+r.code;u.hash='';
+ $('rcode').textContent=r.code;$('rint').textContent=r.interval_seconds;$('qr').innerHTML='';
+ new QRCode($('qr'),{text:u.href,width:220,height:220});$('copy').dataset.link=u.href;
+ tvOpen=false;$('num').textContent='…';$('let').textContent='';[...$('five').children].forEach(i=>i.classList.remove('on'));watch(r)}
+async function enterAdmin(){admin=true;view('admin');
+ const{data}=await sb.from('bingo_rooms').select('*').neq('status','finished').order('created_at',{ascending:false}).limit(1);
+ if(data?.[0])showRoom(data[0])}
+act('create',async()=>showRoom(await rpc('create_bingo_room',{p_interval:+$('interval').value})));
+act('copy',async()=>{await navigator.clipboard.writeText($('copy').dataset.link);say('Link copiado!')});
+act('out',async()=>{await sb.auth.signOut();location.reload()});
+$('adm').onclick=()=>on('admForm',true);
+act('admGo',async()=>{const{data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});if(error)throw error;
+ if((await profile(data.user.id))?.role!=='admin'){await sb.auth.signOut();throw Error('Esta conta não é do administrador.')}await enterAdmin()});
+
+async function enterRoom(code){const r=await rpc('join_bingo_room',{p_code:code});localStorage.setItem('bingo_code',r.code);view('game');watch(r)}
+act('join',async()=>{const name=$('name').value.trim(),code=$('code').value.trim().toUpperCase(),f=$('photo').files[0];
+ if(!name||!code)throw Error('Informe seu nome e o código da sala.');
+ if(f&&f.size>2*1024*1024)throw Error('A foto deve ter no máximo 2 MB.');
+ let u=await user();if(!u){const{data,error}=await sb.auth.signInAnonymously();if(error)throw error;u=data.user}
+ if((await profile(u.id))?.role==='admin')throw Error('Este aparelho está logado como administrador. Use outro ou saia da conta.');
+ const up={display_name:name};
+ if(f){const path=u.id+'/avatar';const{error}=await sb.storage.from('avatars').upload(path,f,{upsert:true,contentType:f.type});if(error)throw error;
+  up.avatar_url=sb.storage.from('avatars').getPublicUrl(path).data.publicUrl+'?v='+Date.now()}
+ const{error}=await sb.from('profiles').update(up).eq('id',u.id);if(error)throw error;
+ await enterRoom(code)});
+act('swap',async()=>{await rpc('new_bingo_card',{p_room_id:room.id});await poll()});
+
+(async()=>{const code=new URLSearchParams(location.search).get('room')?.toUpperCase();if(code)$('code').value=code;
+ try{const u=await user();if(!u)return;const p=await profile(u.id);
+  if(p?.role==='admin'){if(!code)await enterAdmin();return}
+  $('name').value=p?.display_name||'';
+  if(code&&code===localStorage.getItem('bingo_code'))await enterRoom(code)}catch(e){say(e.message)}})();
 </script></body></html>
