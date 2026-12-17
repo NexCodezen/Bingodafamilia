@@ -1,13 +1,14 @@
 <!doctype html>
 <html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>BingoMorais • Bingo 75</title>
+<title>OMQL : Os Morais quase loucos</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#23104f">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 <style>
-:root{--bg:#08111f;--panel:#12233d;--line:#2a4468;--text:#fff;--mut:#9fb0c8;--cy:#36d6d0;--gold:#ffd166}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0,#1c3a66,transparent 45%),var(--bg);color:var(--text);font:16px system-ui,sans-serif;min-height:100vh}
+:root{--bg:#1a0b3b;--panel:#2c1666;--line:#56359c;--text:#fff;--mut:#c3b5ea;--cy:#2ee6d6;--gold:#ffd166;--red:#ff4d6d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,sans-serif;min-height:100vh}
 main{max-width:560px;margin:auto;padding:16px}.hidden{display:none!important}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
 h1{margin:6px 0 14px}h1 span{color:var(--cy)}h2{font-size:19px;margin:0 0 10px}.mut{color:var(--mut);font-size:14px}
@@ -36,17 +37,36 @@ button.sec{background:#26405f;color:#fff}button.gold{background:var(--gold)}
 .over button{width:auto;min-width:180px}
 #winner{z-index:10}#winner img{width:min(50vw,30vh);height:min(50vw,30vh);border-radius:50%;object-fit:cover;border:6px solid var(--gold)}
 #winner .grid{width:min(70vw,260px);margin:auto}#winner .grid>*{aspect-ratio:1;display:grid;place-items:center;background:#16a34a;border-radius:8px;font-weight:800}
+body:before{content:"";position:fixed;inset:-60vmax;z-index:-1;background:repeating-conic-gradient(#ffffff0a 0 9deg,transparent 0 18deg);animation:spin 90s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+input,textarea{background:#140730}textarea{width:100%;font:inherit;color:#fff;border:2px solid var(--line);border-radius:14px;padding:13px}input,select{background:#140730}
+button.sec{background:#4a2b96}button.red{background:var(--red);color:#fff}
+.logo{display:block;width:120px;margin:0 auto;border-radius:28px;animation:pop .6s}h1{text-align:center}
+.cards{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;width:min(96vw,1000px)}
+.ans{background:#fff;color:#1a0b3b;border-radius:16px;padding:18px;font-weight:800;flex:1 1 220px;max-width:310px;font-size:clamp(17px,2.2vw,28px);animation:pop .5s}
+.ans.win{background:var(--gold);transform:rotate(-2deg) scale(1.05)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
 <main>
-<h1>🎱 Bingo<span>Morais</span></h1>
+<img class="logo" src="icon-512.png" alt="OMQL"><h1>OMQL<br><small class="mut">Os Morais quase loucos</small></h1>
+<button id="install" class="gold">⬇ Instalar o app</button>
 <section id="login" class="panel">
- <h2>Entrar no bingo</h2>
- <input id="name" maxlength="24" placeholder="Seu nome">
+ <h2>Entre para jogar</h2>
+ <input id="name" maxlength="24" placeholder="Seu apelido">
  <label class="mut">Foto de perfil (opcional, até 2 MB)<input id="photo" type="file" accept="image/*"></label>
- <input id="code" maxlength="6" placeholder="Código da sala">
- <button id="join">Entrar na sala</button><button id="adm" class="sec">Sou o BingoMorais</button>
- <div id="admForm" class="hidden"><input id="email" type="email" placeholder="E-mail"><input id="pass" type="password" placeholder="Senha"><button id="admGo" class="gold">Entrar como administrador</button></div>
+ <button id="join">Entrar</button><button id="adm" class="sec">Sou apresentador</button>
+ <div id="admForm" class="hidden"><input id="email" type="email" placeholder="E-mail"><input id="pass" type="password" placeholder="Senha"><button id="admGo" class="gold">Entrar como apresentador</button></div>
 </section>
+
+<section id="hub" class="hidden">
+ <div class="panel row"><img id="meImg" class="av" alt=""><b id="meName"></b></div>
+ <div class="panel"><h2>🎱 Bingo</h2><input id="code" maxlength="6" placeholder="Código da sala"><button id="goBingo">Jogar bingo</button></div>
+ <div class="panel"><h2>💥 Papo de Catástrofe</h2><input id="pcode" maxlength="5" placeholder="Código da sala"><button id="goPapo" class="red">Entrar na catástrofe</button></div>
+ <div class="panel" style="text-align:center"><h2>Chame a galera</h2><div class="qrLogin"></div></div>
+ <button class="sec out">Sair da conta</button>
+</section>
+
+<section id="papo" class="hidden"></section>
 
 <section id="admin" class="hidden">
  <div class="panel"><h2>Criar novo bingo</h2><select id="interval"><option value="5">5 segundos</option><option value="10">10 segundos</option><option value="15">15 segundos</option></select><button id="create">Criar bingo</button></div>
@@ -56,7 +76,9 @@ button.sec{background:#26405f;color:#fff}button.gold{background:var(--gold)}
   <button id="copy" class="sec">Copiar link</button><button id="start" class="gold">Iniciar imediatamente</button><button id="openTv" class="hidden">Abrir sorteio em tela cheia</button>
  </div>
  <div class="panel"><h2>Jogadores (<span id="np">0</span>) e quase lá</h2><div id="list" class="mut"></div></div>
- <button id="out" class="sec">Sair</button>
+ <div class="panel"><h2>💥 Papo de Catástrofe</h2><select id="theme"><option>Romance</option><option>Trabalho</option><option>Família</option><option>Festa</option><option>Viagem</option></select><button id="pcreate" class="red">Criar sala e mostrar na TV</button><button id="presume" class="sec">Voltar à sala aberta</button></div>
+ <div class="panel" style="text-align:center"><h2>QR Code de login</h2><div class="qrLogin"></div></div>
+ <button class="sec out">Sair</button>
 </section>
 
 <section id="game" class="hidden">
@@ -65,6 +87,7 @@ button.sec{background:#26405f;color:#fff}button.gold{background:var(--gold)}
  <p class="mut" id="hint">Toque na pedra chamada para confirmar (verde). Toque de novo para desfazer (cinza). A marcação é por sua conta.</p>
  <button id="swap" class="sec">Trocar cartela</button>
  <div class="panel"><h2>Quase lá!</h2><div id="near" class="mut"></div></div>
+ <button id="home" class="sec">Voltar ao início</button>
  <details class="panel"><summary>Pedras já chamadas</summary><p id="hist" class="mut"></p></details>
 </section>
 <p id="msg" role="status"></p>
@@ -78,6 +101,7 @@ button.sec{background:#26405f;color:#fff}button.gold{background:var(--gold)}
  <div><button id="full" class="sec">Tela cheia</button> <button id="back" class="sec">Painel</button> <button id="end" class="sec">Encerrar partida</button></div>
 </div>
 <div id="winner" class="over hidden"></div>
+<div id="ptv" class="over hidden"></div>
 
 <script>
 const sb=supabase.createClient('https://zwyokhqnfkafvqorjyim.supabase.co','sb_publishable_U_2AcP4oVtFzqSVVGbXjCA_ehaN9kfz');
@@ -91,7 +115,7 @@ const act=(id,fn)=>$(id).onclick=async()=>{$(id).disabled=true;say();try{await f
 const user=async()=>(await sb.auth.getSession()).data.session?.user;
 const profile=async id=>(await sb.from('profiles').select('*').eq('id',id).single()).data;
 
-function view(v){for(const x of ['login','admin','game'])on(x,x===v)}
+function view(v){for(const x of ['login','hub','admin','game','papo'])on(x,x===v)}
 function watch(r){room=r;shown=false;lastN=0;clearInterval(timer);timer=setInterval(poll,admin?800:1800);poll()}
 async function poll(){if(busy||!room)return;busy=true;try{S=await rpc('get_bingo_state',{p_room_id:room.id});room=S.room;render();$('msg').dataset.net&&say();$('msg').dataset.net=''}catch(e){say('Sem conexão, tentando novamente… '+e.message);$('msg').dataset.net=1}busy=false}
 
@@ -152,27 +176,34 @@ async function enterAdmin(){admin=true;view('admin');
  if(data?.[0])showRoom(data[0])}
 act('create',async()=>showRoom(await rpc('create_bingo_room',{p_interval:+$('interval').value})));
 act('copy',async()=>{await navigator.clipboard.writeText($('copy').dataset.link);say('Link copiado!')});
-act('out',async()=>{await sb.auth.signOut();location.reload()});
+document.querySelectorAll('.out').forEach(b=>b.onclick=async()=>{await sb.auth.signOut();localStorage.clear();location.href=location.pathname});
 $('adm').onclick=()=>on('admForm',true);
 act('admGo',async()=>{const{data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});if(error)throw error;
  if((await profile(data.user.id))?.role!=='admin'){await sb.auth.signOut();throw Error('Esta conta não é do administrador.')}await enterAdmin()});
 
 async function enterRoom(code){const r=await rpc('join_bingo_room',{p_code:code});localStorage.setItem('bingo_code',r.code);view('game');watch(r)}
-act('join',async()=>{const name=$('name').value.trim(),code=$('code').value.trim().toUpperCase(),f=$('photo').files[0];
- if(!name||!code)throw Error('Informe seu nome e o código da sala.');
+act('join',async()=>{const name=$('name').value.trim(),f=$('photo').files[0];
+ if(!name)throw Error('Escolha um apelido.');
  if(f&&f.size>2*1024*1024)throw Error('A foto deve ter no máximo 2 MB.');
  let u=await user();if(!u){const{data,error}=await sb.auth.signInAnonymously();if(error)throw error;u=data.user}
- if((await profile(u.id))?.role==='admin')throw Error('Este aparelho está logado como administrador. Use outro ou saia da conta.');
  const up={display_name:name};
  if(f){const path=u.id+'/avatar';const{error}=await sb.storage.from('avatars').upload(path,f,{upsert:true,contentType:f.type});if(error)throw error;
   up.avatar_url=sb.storage.from('avatars').getPublicUrl(path).data.publicUrl+'?v='+Date.now()}
  const{error}=await sb.from('profiles').update(up).eq('id',u.id);if(error)throw error;
- await enterRoom(code)});
+ await enterHub(await profile(u.id))});
+const query=new URLSearchParams(location.search);
+async function enterHub(p){view('hub');$('meName').textContent=p.display_name;$('meImg').src=p.avatar_url||'icon-192.png';
+ $('code').value=query.get('room')||localStorage.getItem('bingo_code')||'';$('pcode').value=query.get('papo')||localStorage.getItem('papo_code')||'';
+ if(query.get('room'))await enterRoom($('code').value.toUpperCase());else if(query.get('papo'))await enterPapo($('pcode').value)}
+act('goBingo',()=>enterRoom($('code').value.trim().toUpperCase()));
+$('home').onclick=()=>{clearInterval(timer);room=null;sig='';on('winner',false);view('hub')};
 act('swap',async()=>{await rpc('new_bingo_card',{p_room_id:room.id});await poll()});
 
-(async()=>{const code=new URLSearchParams(location.search).get('room')?.toUpperCase();if(code)$('code').value=code;
- try{const u=await user();if(!u)return;const p=await profile(u.id);
-  if(p?.role==='admin'){if(!code)await enterAdmin();return}
-  $('name').value=p?.display_name||'';
-  if(code&&code===localStorage.getItem('bingo_code'))await enterRoom(code)}catch(e){say(e.message)}})();
-</script></body></html>
+document.querySelectorAll('.qrLogin').forEach(el=>{el.style.cssText='background:#fff;padding:10px;width:max-content;margin:auto;border-radius:12px';new QRCode(el,{text:location.origin+location.pathname,width:170,height:170})});
+let prompt_=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt_=e});
+$('install').onclick=()=>{if(prompt_){prompt_.prompt();prompt_=null}else say('No iPhone: abra no Safari, toque em Compartilhar e em “Adicionar à Tela de Início”. No Android: menu ⋮ e “Instalar app”.')};
+if(matchMedia('(display-mode: standalone)').matches)on('install',false);
+navigator.serviceWorker?.register('sw.js');
+addEventListener('load',async()=>{try{const u=await user();if(!u)return;const p=await profile(u.id);
+  if(p?.role==='admin'){view('admin');await enterAdmin()}else if(p&&p.display_name!=='Jogador')await enterHub(p)}catch(e){say(e.message)}});
+</script><script src="papo.js"></script></body></html>
