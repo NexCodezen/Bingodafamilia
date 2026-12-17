@@ -46,6 +46,18 @@ button.sec{background:#4a2b96}button.red{background:var(--red);color:#fff}
 .ans{background:#fff;color:#1a0b3b;border-radius:16px;padding:18px;font-weight:800;flex:1 1 220px;max-width:310px;font-size:clamp(17px,2.2vw,28px);animation:pop .5s}
 .ans.win{background:var(--gold);transform:rotate(-2deg) scale(1.05)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+body[data-v=game] main>.logo,body[data-v=game] main>h1,body[data-v=game] #install,body[data-v=papo] main>.logo,body[data-v=papo] main>h1,body[data-v=papo] #install,body[data-v=admin] #install{display:none}
+body[data-v=admin] main{max-width:1100px}body[data-v=admin] .logo{width:72px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.tabs button{flex:1 1 150px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start}
+#tp,#tq{max-width:620px;margin:auto}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:left;overflow:auto;width:100%}
+.line{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:clamp(14px,1.4vw,21px)}.line b:last-child{margin-left:auto;color:var(--gold)}
+.ans.sel{background:#16a34a;color:#fff;box-shadow:0 0 0 5px #86efac}
+.tvp{display:grid;grid-template-columns:1fr minmax(240px,24vw);align-items:stretch;justify-content:stretch;gap:16px}
+.tvmain{display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:2vh;min-width:0;overflow:auto}.tvmain button{width:auto;min-width:220px}
+@media(min-width:801px){#tv{padding-right:calc(24vw + 30px)}#brank{position:fixed;top:16px;bottom:16px;right:16px;width:24vw}#tv .draw .ball{width:min(30vw,40vh);height:min(30vw,40vh);font-size:min(16vw,21vh)}#tv .draw strong{font-size:min(26vw,36vh)}#tv .board{width:68vw}}
+@media(max-width:800px){.tvp{display:flex;flex-direction:column;justify-content:flex-start}.tvmain{overflow:visible}}
 </style></head><body>
 <main>
 <img class="logo" src="icon-512.png" alt="OMQL"><h1>OMQL<br><small class="mut">Os Morais quase loucos</small></h1>
@@ -69,16 +81,15 @@ button.sec{background:#4a2b96}button.red{background:var(--red);color:#fff}
 <section id="papo" class="hidden"></section>
 
 <section id="admin" class="hidden">
- <div class="panel"><h2>Criar novo bingo</h2><select id="interval"><option value="5">5 segundos</option><option value="10">10 segundos</option><option value="15">15 segundos</option></select><button id="create">Criar bingo</button></div>
- <div id="roomBox" class="panel hidden" style="text-align:center">
-  <div>Sala <b id="rcode"></b> • <span id="rint"></span>s</div><div class="big" id="count"></div>
-  <div id="qr"></div>
-  <button id="copy" class="sec">Copiar link</button><button id="start" class="gold">Iniciar imediatamente</button><button id="openTv" class="hidden">Abrir sorteio em tela cheia</button>
+ <nav class="tabs"><button data-t="tb">🎱 Bingo</button><button data-t="tp" class="sec">💥 Papo de Catástrofe</button><button data-t="tq" class="sec">📲 Convidar</button><button class="sec out">Sair</button></nav>
+ <div id="tb" class="cols">
+  <div><div class="panel"><h2>Criar novo bingo</h2><select id="interval"><option value="5">5 segundos</option><option value="10">10 segundos</option><option value="15">15 segundos</option></select><button id="create">Criar bingo</button><button id="bresume" class="sec">Voltar à sala aberta</button></div>
+   <div class="panel"><h2>Quase lá (<span id="np">0</span> cartelas)</h2><div id="list" class="mut">Crie uma sala para começar.</div></div></div>
+  <div id="roomBox" class="panel hidden" style="text-align:center"><h2>Sala <b id="rcode"></b> • <span id="rint"></span>s</h2><div class="big" id="count"></div><div id="qr"></div>
+   <button id="start" class="gold">Iniciar imediatamente</button><button id="openTv" class="hidden">Abrir sorteio em tela cheia</button><button id="copy" class="sec">Copiar link</button></div>
  </div>
- <div class="panel"><h2>Jogadores (<span id="np">0</span>) e quase lá</h2><div id="list" class="mut"></div></div>
- <div class="panel"><h2>💥 Papo de Catástrofe</h2><select id="theme"><option>Romance</option><option>Trabalho</option><option>Família</option><option>Festa</option><option>Viagem</option></select><button id="pcreate" class="red">Criar sala e mostrar na TV</button><button id="presume" class="sec">Voltar à sala aberta</button></div>
- <div class="panel" style="text-align:center"><h2>QR Code de login</h2><div class="qrLogin"></div></div>
- <button class="sec out">Sair</button>
+ <div id="tp" class="panel hidden"><h2>Papo de Catástrofe • 10 rodadas</h2><label class="mut">Tema<select id="theme"><option>Romance</option><option>Trabalho</option><option>Família</option><option>Festa</option><option>Viagem</option></select></label><button id="pcreate" class="red">Criar sala e mostrar na TV</button><button id="presume" class="sec">Voltar à sala aberta</button></div>
+ <div id="tq" class="panel hidden" style="text-align:center"><h2>Entre no OMQL</h2><div class="qrLogin"></div></div>
 </section>
 
 <section id="game" class="hidden">
@@ -98,6 +109,7 @@ button.sec{background:#4a2b96}button.red{background:var(--red);color:#fff}
  <div class="draw"><div class="ball" id="num">…</div><strong id="let"></strong></div>
  <div class="bingo" id="five"><i>B</i><i>I</i><i>N</i><i>G</i><i>O</i></div>
  <div class="board" id="board"></div>
+ <aside class="side" id="brank"></aside>
  <div><button id="full" class="sec">Tela cheia</button> <button id="back" class="sec">Painel</button> <button id="end" class="sec">Encerrar partida</button></div>
 </div>
 <div id="winner" class="over hidden"></div>
@@ -115,7 +127,7 @@ const act=(id,fn)=>$(id).onclick=async()=>{$(id).disabled=true;say();try{await f
 const user=async()=>(await sb.auth.getSession()).data.session?.user;
 const profile=async id=>(await sb.from('profiles').select('*').eq('id',id).single()).data;
 
-function view(v){for(const x of ['login','hub','admin','game','papo'])on(x,x===v)}
+function view(v){document.body.dataset.v=v;for(const x of ['login','hub','admin','game','papo'])on(x,x===v)}
 function watch(r){room=r;shown=false;lastN=0;clearInterval(timer);timer=setInterval(poll,admin?800:1800);poll()}
 async function poll(){if(busy||!room)return;busy=true;try{S=await rpc('get_bingo_state',{p_room_id:room.id});room=S.room;render();$('msg').dataset.net&&say();$('msg').dataset.net=''}catch(e){say('Sem conexão, tentando novamente… '+e.message);$('msg').dataset.net=1}busy=false}
 
@@ -128,8 +140,9 @@ function render(){
  if(admin){
   on('roomBox',true);$('count').textContent=wait?clock:status;on('start',wait);on('openTv',!wait);
   $('np').textContent=S.cards.length;
-  $('list').innerHTML=[...S.cards].sort((a,b)=>a.left-b.left).map(c=>`<details><summary>${esc(c.name)}: ${c.left===0?'cartela completa':'falta(m) '+c.left}</summary>${c.numbers.map(x=>c.marks.includes(x)?`<b style="color:#4ade80">${x}</b>`:x).join(' · ')}</details>`).join('')||'Aguardando jogadores…';
-  if(!wait&&!shown&&tvOpen===false&&room.status==='running'&&!called.length)openTv();
+  const rows=[...S.cards].sort((a,b)=>a.left-b.left).map((c,i)=>`<div class="line"><span>Cartela anônima ${i+1}</span><b>${c.left?'faltam '+c.left:'completa!'}</b></div>`).join('')||'Aguardando jogadores…';
+  $('list').innerHTML=rows;$('brank').innerHTML='<h2>Quantos faltam</h2>'+rows;
+  if(!wait&&!shown&&tvOpen===false&&!pid&&room.status==='running'&&!called.length)openTv();
   $('tvInfo').textContent=`Sala ${room.code} • ${called.length}/75 • ${S.cards.length} jogadores • ${status}`;
   if(n&&n!==lastN){$('num').textContent=n;$('let').textContent=L(n);for(const e of [$('num'),$('let')]){e.style.animation='none';e.offsetWidth;e.style.animation=''}
    [...$('five').children].forEach(i=>i.classList.toggle('on',i.textContent===L(n)))}
@@ -171,9 +184,10 @@ function showRoom(r){const u=new URL(location.href);u.search='?room='+r.code;u.h
  $('rcode').textContent=r.code;$('rint').textContent=r.interval_seconds;$('qr').innerHTML='';
  new QRCode($('qr'),{text:u.href,width:220,height:220});$('copy').dataset.link=u.href;
  tvOpen=false;$('num').textContent='…';$('let').textContent='';[...$('five').children].forEach(i=>i.classList.remove('on'));watch(r)}
-async function enterAdmin(){admin=true;view('admin');
- const{data}=await sb.from('bingo_rooms').select('*').neq('status','finished').order('created_at',{ascending:false}).limit(1);
- if(data?.[0])showRoom(data[0])}
+async function enterAdmin(){admin=true;view('admin')}
+act('bresume',async()=>{const{data,error}=await sb.from('bingo_rooms').select('*').neq('status','finished').order('created_at',{ascending:false}).limit(1);
+ if(error)throw error;if(!data?.[0])throw Error('Nenhuma sala de bingo aberta.');showRoom(data[0])});
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{for(const t of ['tb','tp','tq'])on(t,t===b.dataset.t);document.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('sec',x!==b))});
 act('create',async()=>showRoom(await rpc('create_bingo_room',{p_interval:+$('interval').value})));
 act('copy',async()=>{await navigator.clipboard.writeText($('copy').dataset.link);say('Link copiado!')});
 document.querySelectorAll('.out').forEach(b=>b.onclick=async()=>{await sb.auth.signOut();localStorage.clear();location.href=location.pathname});
